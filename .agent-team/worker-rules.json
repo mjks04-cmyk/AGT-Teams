@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "R-799037",
+      "workerId": "*",
+      "rule": "이 PC에서 파이썬은 `py` 명령으로 실행하세요(예: `py -m py_compile 파일.py`, `py 스크립트.py`). `python`은 Microsoft Store 바로가기라 \"Python was not found\"로 실패합니다.",
+      "reason": "2026-12-17 확인: 이 PC의 python은 스토어 바로가기, 실제 Python 3.14.7은 py로만 실행됨",
+      "evidenceTaskIds": [
+        "T-20261217-f2c07c"
+      ],
+      "source": "copilot",
+      "createdAt": "2026-12-17T03:53:38.437Z",
+      "updatedAt": "2026-12-17T03:53:38.437Z"
+    }
+  ]
+}

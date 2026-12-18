@@ -1,0 +1,10 @@
+# Agent Teams 런타임 파일 (workers.config.json은 팀과 공유해도 됩니다)
+# inbox/와 results/*.json은 채팅창 AI가 읽고 써야 해서 일부러 제외하지 않습니다.
+state.json
+state.corrupt-*.json
+logs/
+results/processed/
+*.invalid.json
+tmp/
+*.lock
+*.tmp

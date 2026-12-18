@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "orchestrator": {
+    "id": "copilot-lead",
+    "role": "Tech Lead & Orchestrator (GitHub Copilot)"
+  },
+  "workers": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code (백엔드/코어)",
+      "enabled": true,
+      "mode": "cli",
+      "role": "백엔드 핵심 로직 구현, 복잡한 리팩토링, 테스트 코드 작성(터미널 명령은 git 조회·파일 목록만 가능해 테스트 실행은 못 함). 화면 없이 백그라운드에서 실행되며 여러 작업을 동시에 처리할 수 있습니다.",
+      "allowedPaths": [
+        "src/core/**",
+        "src/api/**",
+        "tests/**",
+        "scripts/**"
+      ],
+      "fallbackWorkers": [
+        "antigravity-chat"
+      ],
+      "cliConfig": {
+        "command": "claude",
+        "args": [
+          "-p",
+          "{{prompt}}",
+          "--output-format",
+          "stream-json",
+          "--verbose",
+          "--permission-mode",
+          "acceptEdits",
+          "--settings",
+          "{\"permissions\":{\"allow\":[\"Bash(git status:*)\",\"Bash(git diff:*)\",\"Bash(git log:*)\",\"Bash(git show:*)\",\"Bash(ls:*)\",\"Bash(dir:*)\"]}}"
+        ],
+        "timeoutMs": 600000,
+        "resumeArgs": [
+          "-r",
+          "{{session_id}}"
+        ],
+        "effortArgs": [
+          "--effort",
+          "{{effort}}"
+        ]
+      }
+    },
+    {
+      "id": "antigravity-chat",
+      "name": "Antigravity 채팅 (UI/문서)",
+      "enabled": true,
+      "mode": "queue",
+      "role": "프론트엔드 UI/UX 컴포넌트 구현, 아키텍처 초안, 문서 작성. VS Code의 Antigravity 채팅창으로 자동 전송되어 진행 과정이 화면에 보입니다. 한 번에 한 작업씩 처리합니다.",
+      "allowedPaths": [
+        "src/ui/**",
+        "docs/**"
+      ],
+      "fallbackWorkers": [
+        "claude-code"
+      ],
+      "queueConfig": {
+        "notifyOnDispatch": true,
+        "chatAdapter": "antigravity",
+        "timeoutMs": 1800000
+      }
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity CLI (UI/문서, 백그라운드)",
+      "enabled": false,
+      "mode": "cli",
+      "role": "프론트엔드 UI/UX 구현과 문서 작성. 화면 없이 백그라운드에서 실행되며 여러 작업을 동시에 처리할 수 있습니다. 회사 네트워크에서는 인증서 문제로 막힐 수 있습니다.",
+      "allowedPaths": [
+        "src/ui/**",
+        "docs/**"
+      ],
+      "fallbackWorkers": [
+        "claude-code",
+        "antigravity-chat"
+      ],
+      "cliConfig": {
+        "command": "agy",
+        "args": [
+          "-p",
+          "{{prompt}}",
+          "--output-format",
+          "json",
+          "--mode",
+          "accept-edits",
+          "--json-schema",
+          "{{schema_file}}"
+        ],
+        "timeoutMs": 600000,
+        "resumeArgs": [
+          "-r",
+          "{{session_id}}"
+        ],
+        "effortArgs": [
+          "--effort",
+          "{{effort}}"
+        ]
+      }
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI (스크립트/문서)",
+      "enabled": false,
+      "mode": "cli",
+      "role": "문서화 및 보조 스크립트 작성",
+      "allowedPaths": [
+        "scripts/**",
+        "docs/**"
+      ],
+      "fallbackWorkers": [],
+      "cliConfig": {
+        "command": "gemini",
+        "args": [
+          "-p",
+          "{{prompt}}",
+          "-o",
+          "json",
+          "--approval-mode",
+          "auto_edit"
+        ],
+        "timeoutMs": 600000
+      }
+    }
+  ],
+  "hooks": [
+    {
+      "id": "python-compile-check",
+      "name": "python-compile-check",
+      "enabled": true,
+      "event": "afterTask",
+      "command": "py",
+      "args": [
+        "-m",
+        "compileall",
+        "-q",
+        "tests",
+        "scripts"
+      ],
+      "workers": [],
+      "paths": [
+        "tests/**/*.py",
+        "scripts/**/*.py"
+      ]
+    },
+    {
+      "id": "python-unittest",
+      "name": "python-unittest",
+      "enabled": true,
+      "event": "afterTask",
+      "command": "py",
+      "args": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_*.py"
+      ],
+      "workers": [],
+      "paths": [
+        "tests/**/*.py",
+        "scripts/**/*.py"
+      ]
+    }
+  ]
+}

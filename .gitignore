@@ -1,0 +1,14 @@
+node_modules/
+dist/
+out-test/
+*.vsix
+.agent-team/state.json
+.agent-team/logs/
+.agent-team/results/processed/
+.agent-team/tmp/
+.agent-team/*.lock
+.agent-team/state.json.bak
+.agent-team/inbox/
+.agent-team/results/
+배포/
+__pycache__/

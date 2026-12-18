@@ -1,0 +1,7 @@
+# Allow-list: only what the installed extension needs. Everything else (sources, tests,
+# files the AI workers create in this folder) stays out of the package.
+**
+!package.json
+!README.md
+!media/**
+!dist/**/*.js

@@ -1,0 +1,206 @@
+{
+  "name": "vscode-agent-teams",
+  "displayName": "Agent Teams",
+  "description": "Copilot 또는 Claude Code 팀장이 여러 AI 워커(Antigravity, Claude Code 등)에게 작업을 나눠 주고, 할 일을 단계별로 끝까지 진행하는 MCP 서버 내장 확장 프로그램",
+  "version": "0.9.0",
+  "publisher": "agent-teams-local",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "mcp",
+    "copilot",
+    "multi-agent",
+    "antigravity",
+    "claude"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Agent Teams는 워커 설정에 적힌 프로그램을 실행하므로, 신뢰하는 폴더에서만 동작합니다."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agentTeams",
+          "title": "Agent Teams",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "agentTeams": [
+        {
+          "type": "webview",
+          "id": "agentTeams.dashboard",
+          "name": "대시보드"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "agentTeams.setupMcpConfig",
+        "title": "MCP 자동 연결 (다른 AI 도구에 연결)",
+        "category": "Agent Teams"
+      },
+      {
+        "command": "agentTeams.generateOrchestratorRules",
+        "title": "오케스트레이터 규칙 생성",
+        "category": "Agent Teams"
+      },
+      {
+        "command": "agentTeams.openWorkerConfig",
+        "title": "워커 설정 파일 열기",
+        "category": "Agent Teams"
+      },
+      {
+        "command": "agentTeams.refresh",
+        "title": "대시보드 새로고침",
+        "category": "Agent Teams"
+      },
+      {
+        "command": "agentTeams.stopAll",
+        "title": "전부 멈춤",
+        "category": "Agent Teams"
+      },
+      {
+        "command": "agentTeams.resumeAll",
+        "title": "다시 시작 (멈춤 풀기)",
+        "category": "Agent Teams"
+      },
+      {
+        "command": "agentTeams.toggleAutoContinue",
+        "title": "자동 이어가기 켜기/끄기",
+        "category": "Agent Teams"
+      },
+      {
+        "command": "agentTeams.wakeOrchestrator",
+        "title": "팀장 지금 깨우기",
+        "category": "Agent Teams"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "agentTeams.mcp",
+        "label": "Agent Teams"
+      }
+    ],
+    "configuration": {
+      "title": "Agent Teams",
+      "properties": {
+        "agentTeams.notifications.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "대기열(queue) 워커에 새 작업이 도착하면 알림을 띄웁니다."
+        },
+        "agentTeams.chat.autoSend": {
+          "type": "boolean",
+          "default": true,
+          "description": "채팅창 워커(예: Antigravity 채팅)에 작업을 Enter까지 자동으로 보냅니다. 끄면 지시서만 첨부하고 붙여넣기 안내를 띄웁니다."
+        },
+        "agentTeams.chat.debugHideCommands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "(테스트용) 여기에 적은 채팅 명령(예: antigravity.triggerSend)이 없는 것처럼 동작해 반자동 전환을 시험합니다. 평소에는 비워 두세요."
+        },
+        "agentTeams.autoContinue.minIntervalSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 10,
+          "description": "자동 이어가기: 팀장(Copilot)을 깨우는 사이의 최소 시간(초). 켜기/끄기는 대시보드에서 폴더별로 합니다."
+        },
+        "agentTeams.autoContinue.idleSeconds": {
+          "type": "number",
+          "default": 120,
+          "minimum": 15,
+          "description": "자동 이어가기: 팀장의 Agent Teams 도구 사용이 이 시간(초) 동안 없으면 쉬는 중으로 보고 깨웁니다. 너무 짧으면 일하는 중에 메시지를 보낼 수 있습니다."
+        },
+        "agentTeams.autoContinue.maxWakesPerHour": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "자동 이어가기: 한 시간에 깨우는 최대 횟수 (0 = 무제한)."
+        },
+        "agentTeams.autoContinue.newChatPerPhase": {
+          "type": "boolean",
+          "default": true,
+          "description": "자동 이어가기: 단계(phase)나 목표가 바뀌면 새 채팅 대화로 시작해 대화가 너무 길어지는 것을 막습니다."
+        },
+        "agentTeams.office.animation": {
+          "type": "boolean",
+          "default": true,
+          "description": "대시보드 '팀 사무실'의 픽셀 캐릭터 움직임을 켭니다. 운영체제의 '움직임 줄이기' 설정이 켜져 있으면 항상 멈춰 있습니다."
+        },
+        "agentTeams.office.theme": {
+          "type": "string",
+          "enum": [
+            "office",
+            "cafe",
+            "camp",
+            "space",
+            "pastel",
+            "lab",
+            "arcade"
+          ],
+          "enumDescriptions": [
+            "팀 사무실 (기본)",
+            "아늑한 카페",
+            "밤하늘 캠프",
+            "우주 정거장",
+            "파스텔 마법 룸",
+            "포켓 연구실",
+            "레트로 게임 아지트"
+          ],
+          "default": "office",
+          "description": "대시보드 픽셀 화면의 배경 테마를 선택합니다."
+        },
+        "agentTeams.office.characters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "에이전트 ID(예: orchestrator, claude-code)별 캐릭터 프리셋 ID 매핑입니다. 대시보드 에이전트 카드에서 고를 수 있습니다."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "bundle": "node esbuild.config.mjs",
+    "bundle:prod": "node esbuild.config.mjs --production",
+    "build": "npm run typecheck && npm run bundle",
+    "watch": "node esbuild.config.mjs --watch",
+    "test": "node esbuild.config.mjs --tests && node --test \"out-test/**/*.test.js\"",
+    "vscode:prepublish": "npm run typecheck && npm run bundle:prod",
+    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "jsonc-parser": "^3.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "~1.101.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "~5.9"
+  }
+}
